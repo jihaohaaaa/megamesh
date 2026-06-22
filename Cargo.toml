@@ -4,8 +4,10 @@ version = "0.1.0"
 edition = "2024"
 license = "Unlicense"
 description = "Desktop tool for generating image-based lighting cubemaps and LUTs"
+repository = "https://github.com/jihaohaaaa/megamesh"
 keywords = ["megamesh", "ibl", "cubemap", "ktx2", "wgpu"]
 categories = ["graphics", "gui", "multimedia::images"]
+exclude = ["test_suite_static/**"]
 
 [dependencies]
 anyhow = "1.0.102"
