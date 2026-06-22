@@ -1,0 +1,36 @@
+[package]
+name = "megamesh"
+version = "0.1.0"
+edition = "2024"
+license = "Unlicense"
+description = "Desktop tool for generating image-based lighting cubemaps and LUTs"
+keywords = ["megamesh", "ibl", "cubemap", "ktx2", "wgpu"]
+categories = ["graphics", "gui", "multimedia::images"]
+
+[dependencies]
+anyhow = "1.0.102"
+bytemuck = { version = "1.25.0", features = ["derive"] }
+half = "2.7.1"
+image = "0.25.10"
+log = "0.4.33"
+rfd = "0.17.2"
+ron = "0.12.1"
+rust-i18n = "4.1.0"
+pollster = "0.4.0"
+serde = { version = "1.0.228", features = ["derive"] }
+tempfile = "3.27.0"
+wgpu = "29.0.3"
+
+[dev-dependencies]
+ktx2 = "0.5.0"
+
+[dependencies.eframe]
+version = "0.34.3"
+features = ["persistence"]
+
+[dependencies.egui]
+version = "0.34.3"
+features = ["persistence"]
+
+[profile.dev.package.image]
+opt-level = 2
