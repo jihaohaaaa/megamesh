@@ -22,29 +22,45 @@ struct Params {
 @group(0) @binding(2) var<storage, read_write> lut_pixels: array<u32>;
 @group(0) @binding(3) var<storage, read> params: Params;
 
+// Standard cube-map face layout: inverse of the Vulkan/OpenGL face-selection
+// table (Vulkan Table 31 / OpenGL 4.6 Table 8.19), faces ordered +X, -X, +Y,
+// -Y, +Z, -Z.  uv = (2*s-1, 2*t-1) is the per-face texel coordinate; the
+// returned vec3 is the cube-frame direction that texel represents.
 fn uv_to_xyz(face: u32, uv: vec2<f32>) -> vec3<f32> {
     if face == 0u {
-        return vec3<f32>(1.0, uv.y, -uv.x);
+        // +X: sc = -rz, tc = -ry
+        return vec3<f32>(1.0, -uv.y, -uv.x);
     }
     if face == 1u {
-        return vec3<f32>(-1.0, uv.y, uv.x);
+        // -X: sc = +rz, tc = -ry
+        return vec3<f32>(-1.0, -uv.y, uv.x);
     }
     if face == 2u {
-        return vec3<f32>(uv.x, -1.0, uv.y);
+        // +Y: sc = +rx, tc = +rz
+        return vec3<f32>(uv.x, 1.0, uv.y);
     }
     if face == 3u {
-        return vec3<f32>(uv.x, 1.0, -uv.y);
+        // -Y: sc = +rx, tc = -rz
+        return vec3<f32>(uv.x, -1.0, -uv.y);
     }
     if face == 4u {
-        return vec3<f32>(uv.x, uv.y, 1.0);
+        // +Z: sc = +rx, tc = -ry
+        return vec3<f32>(uv.x, -uv.y, 1.0);
     }
-    return vec3<f32>(-uv.x, uv.y, -1.0);
+    // -Z: sc = -rx, tc = -ry
+    return vec3<f32>(-uv.x, -uv.y, -1.0);
 }
 
+// Standard equirectangular reading: u is longitude via atan2(dir.z, dir.x),
+// v is latitude with row 0 = +Y (zenith/sky).  Together with the standard
+// layout above, this produces exactly the same texel content as the previous
+// implementation, which differed from this form only by a Y reflection in
+// both stages (M0 = (x, -y, z), M0 * M0 = identity).  Consumers that sample
+// this cube with an engine transform such as (x, z, -y) are unaffected.
 fn dir_to_uv(dir: vec3<f32>) -> vec2<f32> {
     return vec2<f32>(
         0.5 + 0.5 * atan2(dir.z, dir.x) * INV_PI,
-        1.0 - acos(clamp(dir.y, -1.0, 1.0)) * INV_PI,
+        0.5 - asin(clamp(dir.y, -1.0, 1.0)) * INV_PI,
     );
 }
 
