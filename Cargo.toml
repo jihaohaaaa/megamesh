@@ -1,6 +1,6 @@
 [package]
 name = "megamesh"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 license = "Unlicense"
 description = "Desktop tool for generating image-based lighting cubemaps and LUTs"
